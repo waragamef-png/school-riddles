@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0d9488" />
+<link rel="apple-touch-icon" href="data:image/png;base64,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" />
+<title>がっこう なぞなぞ</title>
+<style>
+  :root{
+    --bg:#f4f2ec;
+    --card:#ffffff;
+    --ink:#20241f;
+    --ink-2:#3d423c;
+    --muted:#71766e;
+    --line:#e3ddcf;
+    --line-soft:#ede8da;
+    --teal:#0f766e;
+    --teal-dark:#0b5f58;
+    --teal-soft:#e7f2ef;
+    --teal-line:#cfe4de;
+    --orange:#e4571d;
+    --orange-dark:#c94a16;
+    --orange-soft:#fdf0e4;
+    --answer-bg:#fff8ea;
+    --answer-line:#ecd9a8;
+    --answer-ink:#7a3a06;
+    --reason-bg:#eef5f2;
+    --illus-bg:#fbf8ef;
+    --btn-bg:#ffffff;
+    --shadow:0 1px 2px rgba(32,36,31,.05),0 16px 40px -16px rgba(32,36,31,.14);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#161917;
+      --card:#202422;
+      --ink:#f3f0e8;
+      --ink-2:#d8d5cb;
+      --muted:#a3a89f;
+      --line:#363b36;
+      --line-soft:#2c302c;
+      --teal:#3db8a8;
+      --teal-dark:#3db8a8;
+      --teal-soft:#17332f;
+      --teal-line:#274a44;
+      --orange:#f07a45;
+      --orange-dark:#f07a45;
+      --orange-soft:#3a2718;
+      --answer-bg:#332a12;
+      --answer-line:#5c4c1e;
+      --answer-ink:#f5cf7d;
+      --reason-bg:#17332f;
+      --illus-bg:#26241d;
+      --btn-bg:#262a27;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 40px -16px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100dvh;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1140px;margin:0 auto;padding:20px 24px 28px;min-height:100dvh;display:flex;flex-direction:column;gap:0}
+  /* ---------- header: one quiet bar, not floating pills ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:2px 0 14px;border-bottom:1px solid var(--line)}
+  .topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
+  .topbar-right{display:flex;align-items:center;gap:10px;flex:none}
+  .badge{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:.04em;color:var(--ink);white-space:nowrap}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+  .counter{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.02em}
+  .counter b{color:var(--ink);font-size:15px;font-weight:800}
+  .kind-chip{font-size:12px;font-weight:700;letter-spacing:.1em;padding:6px 12px;border-radius:6px;background:var(--teal);color:#fff;white-space:nowrap}
+  .kind-chip.is-answer{background:var(--orange)}
+  .layout-btn{min-height:36px;padding:6px 12px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--ink-2);font-size:12.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .layout-btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .layout-btn:active{transform:scale(.98)}
+  /* ---------- progress ---------- */
+  .progress{height:5px;background:var(--line-soft);border-radius:99px;overflow:hidden;margin:14px 0;flex:none}
+  .progress i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .35s ease}
+  /* ---------- card / stage ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;flex:1;display:flex;flex-direction:column}
+  .stage{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:center}
+  .ill{background:var(--illus-bg);border:1px solid var(--line-soft);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:center;min-height:0}
+  .ill img{width:100%;aspect-ratio:4/3;max-height:50dvh;object-fit:contain;background:#fff;border-radius:8px;display:block}
+  .side{min-width:0;max-width:560px}
+  .q-label{display:inline-flex;align-items:center;background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:12.5px;letter-spacing:.1em;padding:5px 10px;border-radius:6px;margin-bottom:20px}
+  .q-label.is-answer{background:var(--orange-soft);color:var(--orange-dark)}
+  @media (prefers-color-scheme: dark){.q-label.is-answer{color:var(--answer-ink)}}
+  .q-text{font-size:clamp(26px,3.7vw,39px);line-height:1.62;font-weight:700;letter-spacing:.015em;color:var(--ink);margin:0;line-break:strict;text-wrap:pretty;word-break:auto-phrase}
+  .q-text .ph{display:inline-block}
+  .hint{margin:22px 0 0;padding:13px 15px;background:var(--bg);border:1px solid var(--line-soft);border-radius:10px;color:var(--ink-2);font-size:14.5px;line-height:1.65;font-weight:600}
+  .hint .h-label{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--teal);margin-bottom:4px}
+  /* ---------- answer ---------- */
+  .answer-wrap{background:var(--answer-bg);border:1px solid var(--answer-line);border-radius:12px;padding:20px 22px;animation:pop .22s ease}
+  .answer-wrap .a-kicker{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--answer-ink);opacity:.75;margin-bottom:6px}
+  .answer-big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1.2;letter-spacing:.02em;color:var(--answer-ink);margin:0}
+  @keyframes pop{from{transform:scale(.985);opacity:.5}to{transform:scale(1);opacity:1}}
+  .reason{margin-top:16px;background:var(--reason-bg);border:1px solid var(--teal-line);border-radius:12px;padding:17px 20px}
+  .reason .r-label{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--teal);margin-bottom:7px}
+  .reason p{margin:0;font-size:clamp(17px,2.1vw,21px);line-height:1.7;font-weight:600;color:var(--ink-2);line-break:strict;text-wrap:pretty}
+  /* ---------- controls ---------- */
+  .controls{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:12px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line-soft)}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .controls button{min-height:52px;padding:10px 12px;border-radius:10px;font-weight:700;border:1px solid transparent}
+  .btn-nav{background:var(--btn-bg);border-color:var(--line)!important;color:var(--ink-2);font-size:15.5px}
+  .btn-nav:disabled{opacity:.38;cursor:default}
+  .btn-nav:not(:disabled):hover{border-color:var(--teal)!important;color:var(--teal)}
+  .btn-nav:not(:disabled):active{transform:scale(.98)}
+  .btn-main{background:var(--orange);color:#fff;font-size:17px;letter-spacing:.02em}
+  .btn-main:hover{background:var(--orange-dark)}
+  .btn-main:active{transform:scale(.99)}
+  .btn-main.is-answer{background:var(--teal);color:#fff}
+  .btn-main.is-answer:hover{background:var(--teal-dark)}
+  /* ---------- number jump ---------- */
+  .jump{margin-top:20px}
+  .jump-title{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin-bottom:9px}
+  .jump-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+  .jump-btn{min-height:40px;padding:5px 2px;font-size:13.5px;font-weight:700;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .jump-btn:hover{border-color:var(--teal);color:var(--teal)}
+  .jump-btn.current{background:var(--teal);border-color:var(--teal);color:#fff}
+  .jump-btn.done{border-color:var(--teal-line);color:var(--teal);background:var(--teal-soft)}
+  .jump-btn.current.done{background:var(--teal);color:#fff}
+  .foot-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin:16px 0 0;font-weight:500}
+  /* ---------- finish ---------- */
+  .finish{display:none;text-align:center;padding:32px 8px 12px;margin:auto;max-width:520px}
+  .finish.show{display:block}
+  .finish .big{font-size:clamp(28px,4.4vw,40px);font-weight:800;line-height:1.45;letter-spacing:.02em}
+  .finish p{color:var(--muted);font-weight:600;line-height:1.75;font-size:16px}
+  .btn-restart{background:var(--teal);color:#fff;font-size:16px;font-weight:700;padding:12px 26px;border-radius:10px;min-height:52px;border:none}
+  /* ---------- portrait phones: stack, illustration capped ---------- */
+  @media (max-width:760px) and (orientation:portrait){
+    .wrap{padding:14px 14px 20px}
+    .topbar{flex-wrap:wrap;row-gap:10px;padding-bottom:12px}
+    .card{padding:20px 18px}
+    .stage{grid-template-columns:1fr;gap:20px;align-items:start}
+    .side{max-width:none}
+    .ill{padding:12px}
+    .ill img{max-height:30dvh}
+    .q-text{font-size:clamp(23px,6.4vw,29px);line-height:1.6}
+    .jump-grid{grid-template-columns:repeat(5,1fr)}
+    .controls{grid-template-columns:1fr 1.35fr 1fr;margin-top:22px;padding-top:18px}
+    .controls button{min-height:50px;font-size:14px}
+    .btn-main{font-size:15.5px}
+  }
+  /* ---------- short landscape (phone sideways) ---------- */
+  @media (orientation:landscape) and (max-height:600px){
+    .wrap{padding:10px 16px 14px}
+    .topbar{padding-bottom:8px}
+    .progress{margin:9px 0;height:4px}
+    .card{padding:16px 20px}
+    .stage{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px}
+    .ill{padding:10px}
+    .ill img{max-height:44dvh}
+    .q-label{margin-bottom:12px}
+    .q-text{font-size:clamp(21px,3.4vw,30px);line-height:1.55}
+    .hint{margin-top:12px;padding:9px 12px;font-size:13px}
+    .answer-big{font-size:clamp(32px,5vw,48px)}
+    .answer-wrap{padding:13px 16px}
+    .reason{margin-top:10px;padding:11px 16px}
+    .reason p{font-size:15.5px;line-height:1.6}
+    .controls{margin-top:14px;padding-top:14px;gap:10px}
+    .controls button{min-height:46px}
+    .jump{margin-top:12px}
+    .jump-btn{min-height:34px;font-size:12.5px}
+    .foot-note{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){.answer-wrap{animation:none}.progress i{transition:none}}
+  /* ---------- JS layout modes (html.wide / html.stack) ---------- */
+  html.wide .stage{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:center}
+  html.stack .stage{grid-template-columns:1fr;gap:20px;align-items:start}
+  html.stack .side{max-width:none}
+  html.stack .ill img{max-height:32dvh}
+  @media (max-width:760px){
+    html.wide .card{padding:16px}
+    html.wide .stage{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px}
+    html.wide .ill{padding:8px}
+    html.wide .ill img{max-height:36dvh}
+    html.wide .q-label{margin-bottom:10px}
+    html.wide .q-text{font-size:clamp(18px,5vw,24px);line-height:1.55}
+    html.wide .answer-big{font-size:clamp(28px,8vw,40px)}
+    html.wide .answer-wrap{padding:12px 14px}
+    html.wide .reason{margin-top:10px;padding:11px 14px}
+    html.wide .reason p{font-size:14.5px;line-height:1.6}
+    html.wide .hint{font-size:12.5px;margin-top:10px;padding:9px 11px}
+    html.wide .controls{margin-top:16px;padding-top:14px;gap:8px}
+    html.wide .controls button{min-height:46px;font-size:13.5px;padding:8px 6px}
+    html.wide .btn-main{font-size:14.5px}
+  }
+  @media (max-height:600px){
+    html.wide .wrap{padding:10px 16px 14px}
+    html.wide .topbar{padding-bottom:8px}
+    html.wide .layout-btn{min-height:32px;padding:4px 10px;font-size:11.5px}
+    html.wide .progress{margin:9px 0;height:4px}
+    html.wide .card{padding:16px 20px}
+    html.wide .stage{gap:20px}
+    html.wide .ill{padding:10px}
+    html.wide .ill img{max-height:44dvh}
+    html.wide .q-label{margin-bottom:12px}
+    html.wide .q-text{font-size:clamp(21px,3.4vw,30px);line-height:1.55}
+    html.wide .answer-big{font-size:clamp(32px,5vw,48px)}
+    html.wide .answer-wrap{padding:13px 16px}
+    html.wide .reason{margin-top:10px;padding:11px 16px}
+    html.wide .reason p{font-size:15.5px;line-height:1.6}
+    html.wide .controls{margin-top:14px;padding-top:14px}
+    html.wide .controls button{min-height:46px}
+    html.wide .jump{margin-top:12px}
+    html.wide .jump-btn{min-height:34px;font-size:12.5px}
+    html.wide .foot-note{display:none}
+  }
+  /* ---------- TV: 960x540, no scroll, overscan-safe ---------- */
+  html[data-hatch-target="tv"] body{overflow:hidden}
+  html[data-hatch-target="tv"] .wrap{width:100%;max-width:none;height:100dvh;min-height:0;padding:28px 52px 26px}
+  html[data-hatch-target="tv"] .jump,html[data-hatch-target="tv"] .foot-note,html[data-hatch-target="tv"] .layout-btn{display:none}
+  html[data-hatch-target="tv"] .topbar{padding-bottom:10px}
+  html[data-hatch-target="tv"] .progress{margin:10px 0;height:4px}
+  html[data-hatch-target="tv"] .card{padding:18px 24px}
+  html[data-hatch-target="tv"] .stage{gap:24px;grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+  html[data-hatch-target="tv"] .ill{padding:10px}
+  html[data-hatch-target="tv"] .ill img{max-height:195px}
+  html[data-hatch-target="tv"] .q-label{margin-bottom:12px}
+  html[data-hatch-target="tv"] .q-text{font-size:29px;line-height:1.5}
+  html[data-hatch-target="tv"] .answer-big{font-size:52px}
+  html[data-hatch-target="tv"] .answer-wrap{padding:13px 18px}
+  html[data-hatch-target="tv"] .reason{margin-top:11px;padding:11px 16px}
+  html[data-hatch-target="tv"] .reason p{font-size:19px;line-height:1.55}
+  html[data-hatch-target="tv"] .hint{font-size:13.5px;margin-top:10px;padding:9px 12px}
+  html[data-hatch-target="tv"] .controls{margin-top:14px;padding-top:14px}
+  html[data-hatch-target="tv"] .controls button{min-height:46px}
+  html[data-hatch-target="tv"] button:focus-visible{outline:4px solid var(--orange);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="badge"><span class="dot"></span>がっこう なぞなぞ</div>
+      <div class="counter"><b id="curNum">1</b> / 20 もん</div>
+    </div>
+    <div class="topbar-right">
+      <div class="kind-chip" id="kindChip">もんだい</div>
+      <button class="layout-btn" id="layoutBtn" type="button" aria-pressed="false">横レイアウトに する</button>
+    </div>
+  </div>
+
+  <div class="progress" aria-hidden="true"><i id="progBar" style="width:2.5%"></i></div>
+
+  <main class="card" id="card">
+    <div class="stage" id="stage">
+      <div class="ill" id="illBox" aria-hidden="true"></div>
+      <div class="side">
+        <div class="q-label" id="qLabel">だい 1 もん</div>
+        <!-- question view -->
+        <div id="qView">
+          <h1 class="q-text" id="qText"></h1>
+          <p class="hint" id="qHint" hidden><span class="h-label">ヒント</span><span id="qHintText"></span></p>
+        </div>
+        <!-- answer view -->
+        <div id="aView" hidden>
+          <div class="answer-wrap">
+            <div class="a-kicker">こたえは…</div>
+            <p class="answer-big" id="answerText"></p>
+          </div>
+          <div class="reason">
+            <div class="r-label">なるほど！ そのりゆうは</div>
+            <p id="reasonText"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="finish" id="finishBox">
+      <div class="big">ぜんぶ おわり！<br>おつかれさま！</div>
+      <p>20もん ぜんぶ できたね。<br>もういちど あそびたいときは したの ボタンを おしてね。</p>
+      <button class="btn-restart" id="restartBtn" type="button">さいしょから あそぶ</button>
+    </div>
+
+    <div class="controls" id="controls">
+      <button class="btn-nav" id="prevBtn" type="button">◀ まえへ</button>
+      <button class="btn-main" id="mainBtn" type="button">こたえを みる</button>
+      <button class="btn-nav" id="nextBtn" type="button">つぎへ ▶</button>
+    </div>
+  </main>
+
+  <section class="jump" aria-label="もんだいを えらぶ">
+    <div class="jump-title">もんだいを えらぶ</div>
+    <div class="jump-grid" id="jumpGrid"></div>
+  </section>
+
+  <p class="foot-note">ちいさいおともだちは、おうちのひとといっしょに考えてね。キーボードの ← → でも動かせるよ。</p>
+</div>
+
+<script>
+/* ============ illustrations: free illustrations from free illustration sites.
+   Question page: assets/q01.jpg .. q20.jpg (scene/elements from the question, never the answer).
+   Answer page:   assets/a01.jpg .. a20.jpg (the answer itself), shown only on the answer page. ============ */
+/* ============ quiz data: final set of 20 ============ */
+var QUIZ = [
+  {q:"<span class='ph'>アンパン、</span><span class='ph'>食パン、</span><span class='ph'>クリームパン。</span><span class='ph'>この中で、</span><span class='ph'>ちゃんと</span><span class='ph'>人の話を</span><span class='ph'>聞くことが</span><span class='ph'>できるパンは</span><span class='ph'>どれ？</span>",
+   a:"食パン", r:"食パンには「みみ（耳）」があるから。パンの耳で、ちゃんと話が聞けるんだね。", qi:"q1", ai:"a1"},
+  {q:"<span class='ph'>キツネが</span><span class='ph'>パスを</span><span class='ph'>出しました。</span><span class='ph'>なんの</span><span class='ph'>道具に</span><span class='ph'>なる？</span>",
+   a:"コンパス", r:"キツネは「コンコン」と鳴く。その「コン」に「パス」をつけると「コンパス」になるよ。", qi:"q2", ai:"a2"},
+  {q:"<span class='ph'>家の</span><span class='ph'>中に</span><span class='ph'>蚊（か）が</span><span class='ph'>います。</span><span class='ph'>なんの</span><span class='ph'>授業？</span>",
+   a:"家庭科", r:"「家庭」に、蚊の「か」をつけると「家庭科」。家の中で料理やさいほうを習う授業だね。", qi:"q3", ai:"a3"},
+  {q:"<span class='ph'>「カリ」という</span><span class='ph'>鳥が、</span><span class='ph'>逆さまに</span><span class='ph'>飛んでいます。</span><span class='ph'>なんの</span><span class='ph'>教科？</span>",
+   a:"理科", r:"「カリ」を逆から読むと「リカ」。実験や観察をする理科のことだよ。", qi:"q4", ai:"a4"},
+  {q:"<span class='ph'>「数」という</span><span class='ph'>字が</span><span class='ph'>3つ</span><span class='ph'>あります。</span><span class='ph'>なんの</span><span class='ph'>教科？</span>",
+   a:"算数", r:"3は「さん」と読む。「さん」＋「数」で「算数」になるよ。", qi:"q5", ai:"a5"},
+  {q:"<span class='ph'>鳥が</span><span class='ph'>9羽</span><span class='ph'>飛んでいます。</span><span class='ph'>黒板で</span><span class='ph'>使うもの、</span><span class='ph'>なに？</span>",
+   a:"チョーク", r:"鳥は「チョウ」とも読む。9は「ク」。「チョウ」＋「ク」で「チョーク」だよ。", qi:"q6", ai:"a6"},
+  {q:"<span class='ph'>9つの</span><span class='ph'>色の</span><span class='ph'>ご飯は、</span><span class='ph'>なに？</span>",
+   a:"給食", r:"「9色」と書いて「きゅうしょく」と読む。学校でみんなで食べる給食のことだね。", qi:"q7", ai:"a7"},
+  {q:"<span class='ph'>10の</span><span class='ph'>真ん中に</span><span class='ph'>魚が</span><span class='ph'>います。</span><span class='ph'>なんの</span><span class='ph'>こと？</span>",
+   a:"授業", r:"10は「じゅう」、魚は「ぎょ」。「じゅう」の真ん中に「ぎょ」を入れると「じゅぎょう（授業）」になるよ。", qi:"q8", ai:"a8"},
+  {q:"<span class='ph'>歳（とし）を</span><span class='ph'>とってしまう</span><span class='ph'>学校の</span><span class='ph'>場所は、</span><span class='ph'>どこ？</span>",
+   a:"廊下", r:"歳を取ることは「老化（ろうか）」。学校の「廊下（ろうか）」と同じ音だね。", qi:"q9", ai:"a9"},
+  {q:"<span class='ph'>○（まる）</span><span class='ph'>P2 と</span><span class='ph'>書く</span><span class='ph'>文房具は、</span><span class='ph'>なに？</span>",
+   a:"えんぴつ", r:"○は「えん」、P2は「ピーツー」と読む。合わせると「えんぴつ」になるよ。", qi:"q10", ai:"a10"},
+  {q:"<span class='ph'>白いほど</span><span class='ph'>汚れていて、</span><span class='ph'>緑色になるほど</span><span class='ph'>きれいに</span><span class='ph'>なるものは？</span>",
+   a:"黒板", r:"黒板は、チョークで字を書くほど白くなって汚れる。消すと緑色に戻って、きれいになるんだね。", qi:"q11", ai:"a11"},
+  {q:"<span class='ph'>いつも</span><span class='ph'>先生が</span><span class='ph'>2人いる</span><span class='ph'>場所は、</span><span class='ph'>どこ？</span>",
+   a:"教室", r:"先生は「教師（きょうし）」。2は英語で「ツー」。「きょうし」＋「ツー」で「教室」だよ。", qi:"q12", ai:"a12"},
+  {q:"<span class='ph'>はなちゃんと</span><span class='ph'>たろうくん、</span><span class='ph'>2人が</span><span class='ph'>苦労して</span><span class='ph'>歩いた</span><span class='ph'>道は？</span>",
+   a:"通学路", r:"2は「ツー」、苦労は「くろう」。合わせると「ツーがくろう（通学路）」。学校へ通う道のことだね。", qi:"q13", ai:"a13"},
+  {q:"<span class='ph'>お父さん・</span><span class='ph'>お母さんが</span><span class='ph'>3つの</span><span class='ph'>カンを</span><span class='ph'>持って</span><span class='ph'>やってくる</span><span class='ph'>日は？</span>",
+   a:"参観日", r:"3は「さん」。「さん」＋「カン」＋「日」で「参観日」。おうちの人が授業を見に来る日だよ。", qi:"q14", ai:"a14"},
+  {q:"<span class='ph'>よんでも</span><span class='ph'>よんでも、</span><span class='ph'>返事が</span><span class='ph'>ないものは？</span>",
+   a:"本", r:"「読む」と、声をかける「呼ぶ」は同じ音。でも本は、いくら呼んでも返事をしないんだね。", qi:"q15", ai:"a15"},
+  {q:"<span class='ph'>割っても</span><span class='ph'>割っても</span><span class='ph'>怒られない</span><span class='ph'>ものは？</span>",
+   a:"わり算", r:"算数の「わり算」は、数字を割る勉強。いくら割っても、だれにも怒られないよ。", qi:"q16", ai:"a16"},
+  {q:"<span class='ph'>先生が</span><span class='ph'>生徒に</span><span class='ph'>言った、</span><span class='ph'>数字</span><span class='ph'>2つの</span><span class='ph'>言葉は？</span>",
+   hint:"体育の時間に、みんなの動きをそろえるために先生がかけるかけ声だよ。",
+   a:"50", r:"号令の「ごーれい」は、数字の「5」と「0」で書ける。「ごー（5）れい（0）」だね。", qi:"q17", ai:"a17"},
+  {q:"<span class='ph'>小学校</span><span class='ph'>1年生が</span><span class='ph'>最初に</span><span class='ph'>出会う</span><span class='ph'>「ガッキ」は、</span><span class='ph'>なに？</span>",
+   a:"1学期", r:"楽器の「がっき」じゃなくて、学期の「がっき」。1年生が最初に出会うのは「1学期」だね。", qi:"q18", ai:"a18"},
+  {q:"<span class='ph'>学校の中で、</span><span class='ph'>行くと</span><span class='ph'>調子が</span><span class='ph'>良くなる</span><span class='ph'>場所は？</span>",
+   a:"校長室", r:"校長先生の「こうちょう」は、調子が良いという「好調（こうちょう）」と同じ音だよ。", qi:"q19", ai:"a19"},
+  {q:"<span class='ph'>賢（かしこ）い</span><span class='ph'>人が</span><span class='ph'>得意な</span><span class='ph'>楽器は、</span><span class='ph'>なに？</span>",
+   a:"リコーダー", r:"賢いことは「利口（りこう）」。「りこう、だー！」で「リコーダー」になるよ。", qi:"q20", ai:"a20"}
+];
+
+/* ============ page flow: question page -> answer page, x20 ============ */
+var page = 0;              // 0..39 (even = question, odd = answer)
+var seen = {};             // questions whose answer was viewed
+var TOTAL = QUIZ.length * 2;
+
+var qLabel = document.getElementById('qLabel');
+var qText = document.getElementById('qText');
+var qHint = document.getElementById('qHint');
+var qHintText = document.getElementById('qHintText');
+var qView = document.getElementById('qView');
+var aView = document.getElementById('aView');
+var answerText = document.getElementById('answerText');
+var reasonText = document.getElementById('reasonText');
+var illBox = document.getElementById('illBox');
+var curNum = document.getElementById('curNum');
+var progBar = document.getElementById('progBar');
+var kindChip = document.getElementById('kindChip');
+var mainBtn = document.getElementById('mainBtn');
+var prevBtn = document.getElementById('prevBtn');
+var nextBtn = document.getElementById('nextBtn');
+var stage = document.getElementById('stage');
+var controls = document.getElementById('controls');
+var finishBox = document.getElementById('finishBox');
+var jumpGrid = document.getElementById('jumpGrid');
+
+var jumpBtns = [];
+for (var i=0;i<QUIZ.length;i++){
+  (function(n){
+    var b=document.createElement('button');
+    b.type='button'; b.className='jump-btn'; b.textContent=String(n+1);
+    b.setAttribute('aria-label','だい '+(n+1)+' もんへ');
+    b.addEventListener('click',function(){ goToPage(n*2); });
+    jumpGrid.appendChild(b);
+    jumpBtns.push(b);
+  })(i);
+}
+
+function render(){
+  var qi = Math.floor(page/2);
+  var isAnswer = (page % 2 === 1);
+  var item = QUIZ[qi];
+
+  finishBox.classList.remove('show');
+  stage.style.display='';
+  controls.style.display='';
+
+  qLabel.textContent = 'だい ' + (qi+1) + ' もん';
+  qLabel.classList.toggle('is-answer', isAnswer);
+  kindChip.textContent = isAnswer ? 'こたえ' : 'もんだい';
+  kindChip.classList.toggle('is-answer', isAnswer);
+  curNum.textContent = String(qi+1);
+  progBar.style.width = ((page+1)/TOTAL*100) + '%';
+
+  var imgKey = (isAnswer ? 'a' : 'q') + String(qi+1).padStart(2,'0');
+  illBox.innerHTML = '<img class="photo" src="' + (window.__IMG && window.__IMG[imgKey] ? window.__IMG[imgKey] : 'assets/' + imgKey + '.jpg') + '" alt="">';
+
+  if(isAnswer){
+    seen[qi]=true;
+    qView.hidden = true;
+    aView.hidden = false;
+    answerText.textContent = item.a;
+    reasonText.textContent = item.r;
+    mainBtn.textContent = (qi === QUIZ.length-1) ? 'おわり' : 'つぎの もんだいへ ▶';
+    mainBtn.classList.add('is-answer');
+  } else {
+    qView.hidden = false;
+    aView.hidden = true;
+    qText.innerHTML = item.q;
+    mainBtn.textContent = 'こたえを みる';
+    mainBtn.classList.remove('is-answer');
+  }
+
+  prevBtn.disabled = (page===0);
+  nextBtn.textContent = isAnswer
+    ? ((qi === QUIZ.length-1) ? 'おわり ✓' : 'つぎの もんだい ▶')
+    : 'こたえの ページへ ▶';
+
+  for(var j=0;j<jumpBtns.length;j++){
+    jumpBtns[j].classList.toggle('current', j===qi);
+    jumpBtns[j].classList.toggle('done', !!seen[j] && j!==qi);
+  }
+}
+
+function showFinish(){
+  stage.style.display='none';
+  controls.style.display='none';
+  finishBox.classList.add('show');
+  progBar.style.width = '100%';
+  kindChip.textContent = 'おわり';
+  kindChip.classList.add('is-answer');
+  var rb = document.getElementById('restartBtn');
+  if(rb) rb.focus();
+}
+
+function goToPage(p){
+  if(p < 0) p = 0;
+  if(p >= TOTAL){ showFinish(); return; }
+  page = p;
+  render();
+}
+function next(){ goToPage(page+1); }
+function prev(){ if(page>0) goToPage(page-1); }
+function mainAction(){ next(); }
+
+mainBtn.addEventListener('click', mainAction);
+nextBtn.addEventListener('click', next);
+prevBtn.addEventListener('click', prev);
+document.getElementById('restartBtn').addEventListener('click', function(){
+  seen={}; goToPage(0); mainBtn.focus();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='ArrowRight'){ next(); }
+  else if(e.key==='ArrowLeft'){ prev(); }
+  else if(e.key===' ' || e.key==='Enter'){
+    if(document.activeElement && document.activeElement.tagName==='BUTTON') return;
+    e.preventDefault(); mainAction();
+  }
+  else if(e.key==='Escape'){
+    if(finishBox.classList.contains('show')){ goToPage(TOTAL-1); }
+  }
+});
+
+// swipe support for tablets
+var touchX=null;
+document.addEventListener('touchstart', function(e){ touchX=e.changedTouches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', function(e){
+  if(touchX===null) return;
+  var dx=e.changedTouches[0].clientX - touchX;
+  if(Math.abs(dx)>70){ if(dx<0) next(); else prev(); }
+  touchX=null;
+}, {passive:true});
+
+/* ============ layout mode: auto by window size + manual override ============
+   The Muse in-app browser may keep a portrait viewport even when the
+   phone is held sideways, so CSS orientation media queries alone are
+   not reliable here. Instead the script toggles html.wide / html.stack
+   from the actual window size, and the layout button forces a mode
+   that resize/orientation events will not override. */
+var layoutBtn = document.getElementById('layoutBtn');
+var layoutMode = 'auto'; // 'auto' | 'wide' | 'stack'
+function effectiveWide(){
+  if(layoutMode === 'wide') return true;
+  if(layoutMode === 'stack') return false;
+  return window.innerWidth > window.innerHeight;
+}
+function applyLayout(){
+  var w = effectiveWide();
+  document.documentElement.classList.toggle('wide', w);
+  document.documentElement.classList.toggle('stack', !w);
+  layoutBtn.setAttribute('aria-pressed', w ? 'true' : 'false');
+  layoutBtn.textContent = w ? '縦レイアウトに する' : '横レイアウトに する';
+}
+layoutBtn.addEventListener('click', function(){
+  layoutMode = effectiveWide() ? 'stack' : 'wide';
+  applyLayout();
+});
+function autoLayout(){ if(layoutMode === 'auto') applyLayout(); }
+window.addEventListener('resize', autoLayout);
+window.addEventListener('orientationchange', autoLayout);
+applyLayout();
+
+render();
+mainBtn.focus();
+</script>
+
+<script>
+window.__IMG = {};
+(function(){
+  var keys=[]; for(var i=1;i<=20;i++){ var n=String(i).padStart(2,'0'); keys.push('q'+n); keys.push('a'+n); }
+  keys.forEach(function(k){
+    fetch('assets/'+k+'.txt').then(function(r){return r.text();}).then(function(t){
+      window.__IMG[k]='data:image/jpeg;base64,'+t.trim();
+      var img=document.querySelector('#illBox img.photo');
+      if(img && img.getAttribute('src')==='assets/'+k+'.jpg') img.src=window.__IMG[k];
+    }).catch(function(){});
+  });
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body>
+</html>
